@@ -315,6 +315,22 @@ set = [
 ]
 
 [[tweak]]
+id = "dux-files-autostart"
+app = "aur/dux-files-git"
+name = "Enable at boot"
+description = "Start the dfiles daemon with the session (systemctl --user enable --now dfiles), so the first window and dialog open at once."
+check = "systemctl --user is-enabled --quiet dfiles.service"
+run = "systemctl --user enable --now dfiles.service"
+
+[[tweak]]
+id = "dux-files-portal"
+app = "aur/dux-files-git"
+name = "Use Dux Files for open and save dialogues"
+description = "Serve other apps' open and save dialogs (dfiles portal install); restarts xdg-desktop-portal, which cancels dialogs other apps have open."
+check = "dfiles portal status --json | grep -q '\"managed\": true'"
+run = "dfiles portal install --restart"
+
+[[tweak]]
 id = "nautilus-sushi"
 app = "pacman/nautilus"
 name = "Quick file preview (sushi)"

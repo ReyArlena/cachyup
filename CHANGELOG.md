@@ -10,6 +10,8 @@ and the project uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 - fd (pacman).
 - Herdr Desktop App and Herdr Core (installers).
+- Two more Dux Files tweaks: enable the daemon at boot, and serve open and save dialogs
+  through the desktop portal.
 
 ## [0.2.0] - 2026-11-06
 

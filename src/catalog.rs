@@ -640,6 +640,13 @@ mod tests {
         let extras = c.tweak("dux-files-extras").unwrap();
         assert_eq!(extras.installs.len(), 5);
         assert!(extras.sets.is_empty());
+        let portal = c.tweak("dux-files-portal").unwrap();
+        assert!(
+            portal
+                .run
+                .as_ref()
+                .is_some_and(|r| r.run.starts_with("dfiles portal"))
+        );
         assert!(c.warnings.is_empty());
     }
 
