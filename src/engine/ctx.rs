@@ -58,6 +58,8 @@ pub struct Ctx {
     pub flathub_available: Option<Option<HashSet<String>>>,
     /// `checkrebuild` running in the background since the AUR update.
     pub rebuild: Option<std::thread::JoinHandle<Option<String>>>,
+    /// `pacman -Syu` failed in this run, so later steps ran on a stale system.
+    pub repo_upgrade_failed: bool,
 }
 
 impl Ctx {
@@ -81,6 +83,7 @@ impl Ctx {
             repo_available: None,
             flathub_available: None,
             rebuild: None,
+            repo_upgrade_failed: false,
         }
     }
 

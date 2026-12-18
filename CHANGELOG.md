@@ -12,6 +12,9 @@ and the project uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 - Herdr Desktop App and Herdr Core (installers).
 - Two more Dux Files tweaks: enable the daemon at boot, and serve open and save dialogs
   through the desktop portal.
+- Partial upgrade check in the post-update checks: when `pacman -Syu` fails, the run ends
+  with `ATTENTION` and the number of repo updates still pending, so a failed upgrade
+  followed by AUR updates is not missed.
 
 ## [0.2.0] - 2026-11-06
 

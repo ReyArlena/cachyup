@@ -177,7 +177,10 @@ pub fn system_update(s: &mut Vec<Step>, config: &Config, installers: Vec<App>) {
     }
     if config.step_enabled("pacman") {
         s.push(Step::new(g, "pacman -Syu", |cx| {
-            act(cx, &[Cmd::sudo("pacman", &["-Syu", "--noconfirm"])])
+            let outcome = act(cx, &[Cmd::sudo("pacman", &["-Syu", "--noconfirm"])]);
+            // The later steps still run; the partial upgrade check reports it.
+            cx.repo_upgrade_failed = outcome.status == Status::Failed;
+            outcome
         }));
     }
     if config.step_enabled("aur") {
@@ -809,6 +812,24 @@ fn touched_within(dir: &Path, max_age: Duration) -> bool {
 
 pub fn post_checks(s: &mut Vec<Step>) {
     let g = GROUP_CHECKS;
+    s.push(Step::new(g, "Partial upgrade check", |cx| {
+        // AUR packages updated after a failed `pacman -Syu` sit on old repo
+        // packages until the upgrade goes through.
+        if !cx.repo_upgrade_failed {
+            return Outcome::pass();
+        }
+        // -Qu exits 1 when nothing is out of date.
+        let pending = cx
+            .query("pacman", &["-Qu"])
+            .map(|out| pending_updates(&out))
+            .unwrap_or(0);
+        if pending == 0 {
+            return Outcome::attention("pacman -Syu failed, run the update again");
+        }
+        Outcome::attention(format!(
+            "{pending} repo updates not applied, run the update again"
+        ))
+    }));
     s.push(Step::new(g, ".pacnew check", |cx| {
         if !has_cmd("pacdiff") {
             return Outcome::attention("pacdiff not installed");
@@ -887,6 +908,15 @@ pub fn post_checks(s: &mut Vec<Step>) {
     }));
 }
 
+/// Lines of `pacman -Qu` that an upgrade would act on; IgnorePkg ones are
+/// marked `[ignored]` and never will be.
+fn pending_updates(out: &str) -> usize {
+    out.lines()
+        .map(str::trim)
+        .filter(|l| !l.is_empty() && !l.ends_with("[ignored]"))
+        .count()
+}
+
 fn restart_services(out: &str) -> Vec<String> {
     let mut found = Vec::new();
     let mut rest = out;
@@ -949,6 +979,13 @@ mod tests {
             paccache_candidates("==> no candidate packages found for pruning\n"),
             0
         );
+    }
+
+    #[test]
+    fn counts_pending_updates_without_ignored_ones() {
+        let out = "bind 9.20.31-1 -> 9.20.32-1\nlinux 7.3.8-1 -> 7.3.9-1 [ignored]\n\nfirefox 162.0-1 -> 162.0.1-2\n";
+        assert_eq!(pending_updates(out), 2);
+        assert_eq!(pending_updates(""), 0);
     }
 
     #[test]

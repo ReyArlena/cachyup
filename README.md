@@ -149,7 +149,7 @@ Only what is switched on, in this order:
 | Pacman / AUR / Flatpaks / Installers | Each selected app on its own: checked, installed, checked again. |
 | Tweaks | Each selected tweak, skipped while its app is not installed. |
 | Cleanup | Orphans, package cache (keeps 2 versions of installed packages, none of uninstalled ones), yay build cache older than 30 days, unused flatpak runtimes, `.pacnew` files for mirrorlists cachyos-rate-mirrors generates. |
-| Post-update checks | Report only: `.pacnew` check, reboot check, service restart check (services running replaced binaries), AUR rebuild check (packages built against removed libraries). `PASS` when all is well, `ATTENTION` with the command to run otherwise. |
+| Post-update checks | Report only: partial upgrade check (`pacman -Syu` failed, so repo updates are still pending and the run needs repeating), `.pacnew` check, reboot check, service restart check (services running replaced binaries), AUR rebuild check (packages built against removed libraries). `PASS` when all is well, `ATTENTION` with the command to run otherwise. |
 
 Statuses: `SUCCESS` something was installed or changed, `SKIPPED` already in place or not
 applicable, `FAILED` see the output, `PASS` a check came out fine, `ATTENTION` something for
